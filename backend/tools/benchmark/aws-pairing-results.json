@@ -1,0 +1,154 @@
+{
+  "benchmark": "SecretSentry AWS credential pairing classification",
+  "scope": "Direct unit-level assessment of AWS pairing metadata. Does not measure secret detection, repository scans, Git history, API behavior, or runtime.",
+  "scored_cases": 9,
+  "scored_passed": 9,
+  "scored_failed": 0,
+  "scored_accuracy": 1.0,
+  "boundary_probe_results": 4,
+  "boundary_probe_failures": 0,
+  "cases": [
+    {
+      "case_id": "ini_id_only",
+      "category": "supported_ini",
+      "scored": true,
+      "note": "An ID without a nearby secret key remains identifier-only.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "IDENTIFIER_ONLY",
+          "actual": "IDENTIFIER_ONLY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "ini_secret_only",
+      "category": "supported_ini",
+      "scored": true,
+      "note": "A secret key without a nearby ID remains a standalone component.",
+      "results": [
+        {
+          "component": "secret_access_key",
+          "expected": "SECRET_COMPONENT_ONLY",
+          "actual": "SECRET_COMPONENT_ONLY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "ini_same_profile_pair",
+      "category": "supported_ini",
+      "scored": true,
+      "note": "Both components in the same profile should be classified as a pair.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "COMPLETE_CREDENTIAL_PAIR",
+          "actual": "COMPLETE_CREDENTIAL_PAIR",
+          "passed": true
+        },
+        {
+          "component": "secret_access_key",
+          "expected": "COMPLETE_CREDENTIAL_PAIR",
+          "actual": "COMPLETE_CREDENTIAL_PAIR",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "ini_different_profiles",
+      "category": "supported_ini",
+      "scored": true,
+      "note": "INI section headers must prevent cross-profile pairing.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "IDENTIFIER_ONLY",
+          "actual": "IDENTIFIER_ONLY",
+          "passed": true
+        },
+        {
+          "component": "secret_access_key",
+          "expected": "SECRET_COMPONENT_ONLY",
+          "actual": "SECRET_COMPONENT_ONLY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "ini_too_far_apart",
+      "category": "supported_ini",
+      "scored": true,
+      "note": "Components beyond the configured three-line distance should not pair.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "IDENTIFIER_ONLY",
+          "actual": "IDENTIFIER_ONLY",
+          "passed": true
+        },
+        {
+          "component": "secret_access_key",
+          "expected": "SECRET_COMPONENT_ONLY",
+          "actual": "SECRET_COMPONENT_ONLY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "historical_single_added_line",
+      "category": "historical_uncertainty",
+      "scored": true,
+      "note": "A single historical added line cannot establish whether a counterpart exists.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "PAIRING_UNASSESSED",
+          "actual": "PAIRING_UNASSESSED",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "json_separate_objects_probe",
+      "category": "unsupported_boundary_probe",
+      "scored": false,
+      "note": "Probe only: current helper has INI section boundaries, not JSON object-scope parsing.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "IDENTIFIER_ONLY",
+          "actual": "IDENTIFIER_ONLY",
+          "passed": true
+        },
+        {
+          "component": "secret_access_key",
+          "expected": "SECRET_COMPONENT_ONLY",
+          "actual": "SECRET_COMPONENT_ONLY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case_id": "yaml_separate_objects_probe",
+      "category": "unsupported_boundary_probe",
+      "scored": false,
+      "note": "Probe only: current helper does not parse YAML mapping scopes.",
+      "results": [
+        {
+          "component": "access_key_id",
+          "expected": "IDENTIFIER_ONLY",
+          "actual": "IDENTIFIER_ONLY",
+          "passed": true
+        },
+        {
+          "component": "secret_access_key",
+          "expected": "SECRET_COMPONENT_ONLY",
+          "actual": "SECRET_COMPONENT_ONLY",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

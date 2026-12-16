@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "private-key",
+  "Description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
+  "StartLine": 1,
+  "EndLine": 3,
+  "StartColumn": 1,
+  "EndColumn": 30,
+  "Match": "-----BEGIN RSA PRIVATE KEY-----\r\nMIIEowIBAAKCAQEADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\r\n-----END RSA PRIVATE KEY-----",
+  "Secret": "-----BEGIN RSA PRIVATE KEY-----\r\nMIIEowIBAAKCAQEADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\r\n-----END RSA PRIVATE KEY-----",
+  "File": "C:/Users/Nitesh Kalyanshetti/OneDrive/Desktop/SecretSentry/backend/tools/benchmark/corpus/positive/private_key.pem",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.317705,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/Nitesh Kalyanshetti/OneDrive/Desktop/SecretSentry/backend/tools/benchmark/corpus/positive/private_key.pem:private-key:1"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 1,
+  "EndLine": 1,
+  "StartColumn": 1,
+  "EndColumn": 32,
+  "Match": "api_key = \"Q7mP9xR2vT5nK8wL3zY6\"",
+  "Secret": "Q7mP9xR2vT5nK8wL3zY6",
+  "File": "C:/Users/Nitesh Kalyanshetti/OneDrive/Desktop/SecretSentry/backend/tools/benchmark/corpus/positive/generic.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.321928,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/Nitesh Kalyanshetti/OneDrive/Desktop/SecretSentry/backend/tools/benchmark/corpus/positive/generic.py:generic-api-key:1"
+ }
+]

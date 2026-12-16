@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SecretSentry - Automated Leaked-Secrets Scanner for GitHub Repositories">
+    <title>SecretSentry — Repository Secret Scanner</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230ea5e9' stroke-width='2'%3E%3Cpath fill='%230e1e3e' d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath stroke='%2338bdf8' d='M9 12l2 2 4-4'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css?v=2">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Ambient Background Accent Layer -->
+        <div class="ambient-backdrop" aria-hidden="true"></div>
+
+        <!-- Translucent Navy Glass Navigation Bar -->
+        <header class="aero-navbar" role="banner">
+            <div class="navbar-inner">
+                <!-- Brand -->
+                <a href="#overview" class="nav-brand" id="brand-link" title="SecretSentry Overview">
+                    <div class="brand-icon-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div class="brand-info">
+                        <span class="brand-title">SecretSentry</span>
+                        <span class="brand-subtext">Secret Audit Engine</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Horizontal Navigation -->
+                <nav class="nav-tabs" id="desktop-nav" role="navigation" aria-label="Main Navigation">
+                    <div class="nav-tab-item active" data-tab="overview">
+                        <button type="button" class="nav-tab-link" data-view-target="overview" id="nav-overview">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                            </svg>
+                            <span>Overview</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-tab-item" data-tab="scan">
+                        <button type="button" class="nav-tab-link" data-view-target="scan" id="nav-scan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <span>New Scan</span>
+                            <span class="nav-pulse-dot hidden" id="nav-scan-pulse" title="Scan in progress"></span>
+                        </button>
+                    </div>
+
+                    <div class="nav-tab-item" data-tab="findings">
+                        <button type="button" class="nav-tab-link" data-view-target="findings" id="nav-findings">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            <span>Findings</span>
+                            <span class="nav-count-badge hidden" id="nav-findings-badge">0</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-tab-item" data-tab="history">
+                        <button type="button" class="nav-tab-link" data-view-target="history" id="nav-history">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Scan History</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-tab-item" data-tab="reports">
+                        <button type="button" class="nav-tab-link" data-view-target="reports" id="nav-reports">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                            <span>Reports</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Right Controls: Engine Status, Settings, Version & Mobile Menu Toggle -->
+                <div class="nav-status">
+                    <div class="system-status-indicator" id="nav-status-indicator" title="Backend Engine Health">
+                        <span class="status-dot" id="system-status-dot"></span>
+                        <span id="system-status-text">Connecting...</span>
+                    </div>
+                    <button type="button" class="nav-icon-btn" id="btn-theme-toggle" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+                        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                        <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="nav-icon-btn" id="btn-settings" title="Engine Settings & Governance Limits" aria-label="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                    <span class="aero-badge-version" id="nav-version-badge">v0.1.0</span>
+                    <button type="button" class="nav-icon-btn nav-mobile-toggle" id="btn-mobile-menu" aria-label="Toggle Menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Collapsible Navigation Drawer -->
+            <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
+                <div class="mobile-nav-inner">
+                    <button type="button" class="mobile-nav-link active" data-view-target="overview">Overview</button>
+                    <button type="button" class="mobile-nav-link" data-view-target="scan">New Scan</button>
+                    <button type="button" class="mobile-nav-link" data-view-target="findings">
+                        <span>Findings</span>
+                        <span class="nav-count-badge hidden" id="mobile-findings-badge">0</span>
+                    </button>
+                    <button type="button" class="mobile-nav-link" data-view-target="history">Scan History</button>
+                    <button type="button" class="mobile-nav-link" data-view-target="reports">Reports</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Floating Active Scan Banner (visible if navigating away during a live scan) -->
+        <div class="live-scan-banner hidden" id="live-scan-banner" role="status" aria-live="polite">
+            <div class="live-scan-banner-inner">
+                <div class="live-scan-banner-left">
+                    <span class="radar-dot"></span>
+                    <div>
+                        <strong id="live-banner-stage">Scan in progress...</strong>
+                        <span class="live-banner-target" id="live-banner-target"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-return-live-scan">
+                    Track Live Progress &rsaquo;
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="main-canvas" id="main-content">
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 VIEW 1: OVERVIEW DASHBOARD
+                 ═══════════════════════════════════════════════════════════════ -->
+            <section class="view-container active" id="view-overview" data-view="overview">
+                <!-- Animated Gradient Hero Panel -->
+                <div class="hero-panel animate-enter">
+                    <div class="hero-grid-overlay" aria-hidden="true"></div>
+                    <div class="hero-content-row">
+                        <div class="hero-text-col">
+                            <div class="hero-pill">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <span>Automated Repository Secret Audit</span>
+                            </div>
+                            <h1 class="hero-title">Repository Security Overview</h1>
+                            <p class="hero-description">
+                                Detect leaked API tokens, private keys, and high-entropy credentials across your current HEAD tree and historical Git commit diffs.
+                            </p>
+                            <div class="hero-actions">
+                                <button type="button" class="btn-hero-primary" id="btn-quick-scan">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"/>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                    </svg>
+                                    Launch New Scan
+                                </button>
+                                <button type="button" class="btn-hero-glass" id="btn-hero-demo-scan">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                                    </svg>
+                                    Run Demo Scan
+                                </button>
+                                <button type="button" class="btn-hero-ghost" id="btn-hero-reports">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                    </svg>
+                                    View Reports
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Animated Radar Shield Emblem -->
+                        <div class="hero-visual-col" aria-hidden="true">
+                            <div class="radar-shield-orb">
+                                <div class="orbit-ring orbit-outer"></div>
+                                <div class="orbit-ring orbit-mid"></div>
+                                <div class="radar-sweep"></div>
+                                <div class="shield-core">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        <path d="M9 12l2 2 4-4"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asymmetric Mid Grid: Latest Scan + Security Metrics & Breakdown -->
+                <div class="overview-mid-grid">
+                    <!-- Left: Latest Scan Panel -->
+                    <div class="card-panel stagger-card" style="--stagger: 1;">
+                        <div class="latest-scan-top">
+                            <div class="latest-scan-id-block">
+                                <div class="micro-label">Latest Scan</div>
+                                <div class="latest-scan-repo" id="latest-scan-repo">No scans executed yet</div>
+                                <div class="latest-scan-jobid" id="latest-scan-jobid">Run a live GitHub scan or synthetic demo scan to begin</div>
+                            </div>
+                            <span class="risk-pill neutral" id="latest-scan-badge">Awaiting Scan</span>
+                        </div>
+
+                        <div class="latest-scan-headline-row">
+                            <div class="latest-scan-headline">
+                                <span class="latest-scan-big-num" id="latest-scan-count">0</span>
+                                <span class="latest-scan-sublabel" id="latest-scan-sublabel">unique potential exposures detected</span>
+                            </div>
+                            <!-- Animated Severity Donut Gauge -->
+                            <div class="mini-donut-wrap" id="latest-donut-wrap" title="Severity Distribution">
+                                <svg class="mini-donut-svg" viewBox="0 0 42 42" id="latest-severity-donut">
+                                    <circle class="donut-track" cx="21" cy="21" r="15.915" fill="transparent" stroke-width="4.5"></circle>
+                                </svg>
+                                <div class="mini-donut-center" id="latest-donut-label">—</div>
+                            </div>
+                        </div>
+
+                        <div class="severity-tiles-row">
+                            <div class="severity-tile">
+                                <div class="severity-tile-num critical" id="latest-sev-critical">0</div>
+                                <div class="severity-tile-label">Critical</div>
+                            </div>
+                            <div class="severity-tile">
+                                <div class="severity-tile-num high" id="latest-sev-high">0</div>
+                                <div class="severity-tile-label">High</div>
+                            </div>
+                            <div class="severity-tile">
+                                <div class="severity-tile-num medium" id="latest-sev-medium">0</div>
+                                <div class="severity-tile-label">Medium</div>
+                            </div>
+                            <div class="severity-tile">
+                                <div class="severity-tile-num low" id="latest-sev-low">0</div>
+                                <div class="severity-tile-label">Low</div>
+                            </div>
+                            <div class="severity-tile">
+                                <div class="severity-tile-num info" id="latest-sev-info">0</div>
+                                <div class="severity-tile-label">Info</div>
+                            </div>
+                        </div>
+
+                        <!-- Animated Presence Split Bar -->
+                        <div class="presence-bar-container">
+                            <div class="presence-bar-header">
+                                <span class="micro-label">Location Breakdown</span>
+                                <span class="presence-legend-inline" id="latest-presence-summary">HEAD: 0 &bull; Historical: 0 &bull; Both: 0</span>
+                            </div>
+                            <div class="stacked-bar-track" id="latest-presence-bar">
+                                <div class="stacked-bar-seg head" style="width: 0%"></div>
+                                <div class="stacked-bar-seg hist" style="width: 0%"></div>
+                                <div class="stacked-bar-seg both" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="latest-scan-footer">
+                            <span class="latest-scan-time" id="latest-scan-meta">Duration: —</span>
+                            <div class="latest-scan-cta-group">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-latest-view-findings">
+                                    Findings
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-latest-view-report">
+                                    View Report &rsaquo;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Security Metrics & Readiness -->
+                    <div class="card-panel stagger-card" style="--stagger: 2;">
+                        <div class="card-panel-header" style="margin-bottom: 12px;">
+                            <span class="micro-label">Session Metrics</span>
+                            <span class="active-jobs-pill" id="overview-active-jobs-label">0 Active</span>
+                        </div>
+
+                        <div class="metrics-compact-grid">
+                            <div class="metric-compact-tile">
+                                <div class="metric-compact-val" id="overview-total-scans">0</div>
+                                <div class="metric-compact-lbl">Repositories Scanned</div>
+                            </div>
+                            <div class="metric-compact-tile">
+                                <div class="metric-compact-val" id="overview-total-findings">0</div>
+                                <div class="metric-compact-lbl">Total Potential Secrets</div>
+                            </div>
+                            <div class="metric-compact-tile">
+                                <div class="metric-compact-val critical" id="overview-critical-findings">0</div>
+                                <div class="metric-compact-lbl">Critical Findings</div>
+                            </div>
+                            <div class="metric-compact-tile">
+                                <div class="metric-compact-val lavender" id="overview-historical-findings">0</div>
+                                <div class="metric-compact-lbl">Historical-Only</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-stack">
+                            <div class="checklist-row">
+                                <span class="check-icon done" id="check-backend-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span id="check-backend-text">FastAPI scanning engine connected</span>
+                            </div>
+                            <div class="checklist-row">
+                                <span class="check-icon done">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>Subprocess Git sandbox (HTTPS only)</span>
+                            </div>
+                            <div class="checklist-row">
+                                <span class="check-icon" id="check-first-scan-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span id="check-first-scan-text">First repository scan pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Coverage Section -->
+                <div class="section-heading-label">Detection Coverage</div>
+                <div class="coverage-grid">
+                    <div class="coverage-card stagger-card" style="--stagger: 1;">
+                        <div class="coverage-icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div class="coverage-title">API Keys &amp; Tokens</div>
+                        <div class="coverage-desc">Detects GitHub PATs, AWS Access/Secret pairs, Stripe tokens, Slack, GCP, and provider credentials.</div>
+                    </div>
+
+                    <div class="coverage-card stagger-card" style="--stagger: 2;">
+                        <div class="coverage-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                            </svg>
+                        </div>
+                        <div class="coverage-title">Cryptographic Keys</div>
+                        <div class="coverage-desc">Multiline RSA, OpenSSH, and EC private key block assembly across HEAD and diff hunks.</div>
+                    </div>
+
+                    <div class="coverage-card stagger-card" style="--stagger: 3;">
+                        <div class="coverage-icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="4 7 4 4 20 4 20 7"/>
+                                <line x1="9" y1="20" x2="15" y2="20"/>
+                                <line x1="12" y1="4" x2="12" y2="20"/>
+                            </svg>
+                        </div>
+                        <div class="coverage-title">Shannon Entropy</div>
+                        <div class="coverage-desc">High-entropy candidate analysis paired with placeholder, test-fixture, and false-positive filtering.</div>
+                    </div>
+
+                    <div class="coverage-card stagger-card" style="--stagger: 4;">
+                        <div class="coverage-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div class="coverage-title">Sensitive Files</div>
+                        <div class="coverage-desc">Flags exposed .env files, credential JSONs, keystores, and deduplicates via HMAC-SHA256.</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Grid: Recent Activity + Engine Governance Capabilities -->
+                <div class="overview-bottom-grid">
+                    <div class="card-panel stagger-card" style="--stagger: 3;">
+                        <div class="card-panel-header">
+                            <span class="micro-label">Recent Scan Activity</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-overview-all-history">View All</button>
+                        </div>
+                        <div class="activity-list" id="overview-recent-activity">
+                            <div class="empty-state-box" style="padding: 24px 12px;">
+                                <p>No recent scan activity recorded in memory.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-panel stagger-card" style="--stagger: 4;">
+                        <div class="card-panel-header">
+                            <span class="micro-label">Server Governance Limits</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-overview-settings">Inspect All</button>
+                        </div>
+                        <div class="spec-list" id="overview-governance-specs">
+                            <div class="spec-item">
+                                <span class="spec-key">History Traversal</span>
+                                <span class="spec-val" id="gov-clone-depth">HEAD + 500 Commits</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Concurrent Capacity</span>
+                                <span class="spec-val" id="gov-concurrent">2 Max Active</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Scratch Storage Cap</span>
+                                <span class="spec-val" id="gov-scratch-limit">150 MiB Monitored</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Execution Timeout</span>
+                                <span class="spec-val" id="gov-timeout">180s Hard Limit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 VIEW 2: NEW SCAN & ACTIVE SCAN RUNNER
+                 ═══════════════════════════════════════════════════════════════ -->
+            <section class="view-container" id="view-scan" data-view="scan">
+                <div class="scan-wrapper">
+
+                    <!-- Screen 1: Scan Submission -->
+                    <div class="screen active" id="screen-home">
+                        <div class="card-panel animate-enter">
+                            <div class="card-panel-header" style="margin-bottom: 12px;">
+                                <div>
+                                    <h2>Scan a Repository</h2>
+                                    <p class="panel-subtitle">
+                                        Run a live scan on a public HTTPS GitHub repository or launch a demo scan against the built-in synthetic repository.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form id="scan-form" class="scan-form" novalidate>
+                                <div class="form-group">
+                                    <div class="label-row">
+                                        <label for="repo-url">GitHub Repository URL (Live Scan)</label>
+                                        <span class="url-validation-chip" id="url-validation-chip">HTTPS GitHub URL</span>
+                                    </div>
+                                    <div class="input-wrapper">
+                                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                                        </svg>
+                                        <input
+                                            type="url"
+                                            id="repo-url"
+                                            name="repository_url"
+                                            placeholder="https://github.com/owner/repository"
+                                            required
+                                            autocomplete="off"
+                                        >
+                                    </div>
+                                    <div class="form-error" id="url-error" role="alert"></div>
+                                </div>
+
+                                <div class="scan-submit-row">
+                                    <button type="submit" class="btn btn-primary" id="scan-btn">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="11" cy="11" r="8"/>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        </svg>
+                                        <span class="btn-text">Start Live Scan</span>
+                                        <span class="btn-loader hidden"></span>
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-demo-scan-form">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        Run Built-in Demo Scan (Synthetic Repo)
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="scan-mode-divider">
+                                <div class="sample-repos">
+                                    <span class="sample-repos-label">Quick Public Samples:</span>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-url="https://github.com/octocat/Hello-World">
+                                        octocat/Hello-World
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-url="https://github.com/github/gitignore">
+                                        github/gitignore
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="scope-notice">
+                                <h4>Scope &amp; Architecture Boundaries</h4>
+                                <ul id="scope-boundaries-list">
+                                    <li>Public HTTPS GitHub repositories or built-in synthetic demo fixture</li>
+                                    <li>Default branch: <code>HEAD</code> + up to <span id="scope-depth">500</span> commits</li>
+                                    <li>File limit: Max <span id="scope-max-files">2,000</span> files in <code>HEAD</code>, <span id="scope-blob-size">1 MiB</span> blob limit</li>
+                                    <li>History diff limit: Max <span id="scope-hunks">2,000</span> hunks, 100 MiB cumulative diff</li>
+                                    <li><span id="scope-scratch">150 MiB</span> scratch storage cap, <span id="scope-timeout">180s</span> hard timeout</li>
+                                    <li>All findings represent unverified potential exposures</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Screen 2: Active Scan Progress -->
+                    <div class="screen hidden" id="screen-progress">
+                        <div class="card-panel progress-card animate-enter">
+                            <div class="progress-header">
+                                <div class="progress-header-title">
+                                    <div class="progress-radar-badge">
+                                        <span class="radar-ring-animated"></span>
+                                        <span class="radar-core-dot"></span>
+                                    </div>
+                                    <div>
+                                        <h2>Scan Execution in Progress</h2>
+                                        <div class="progress-target-label" id="progress-target-label">Initializing...</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-danger btn-sm" id="cancel-btn">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="15" y1="9" x2="9" y2="15"/>
+                                        <line x1="9" y1="9" x2="15" y2="15"/>
+                                    </svg>
+                                    Cancel Scan
+                                </button>
+                            </div>
+
+                            <!-- Live Animated Progress Bar -->
+                            <div class="linear-progress-wrap">
+                                <div class="linear-progress-meta">
+                                    <span id="progress-stage-label">Validating Repository</span>
+                                    <span id="progress-percent-label">Stage 1 of 5</span>
+                                </div>
+                                <div class="linear-progress-track">
+                                    <div class="linear-progress-fill indeterminate" id="progress-bar-fill" style="width: 15%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress-stepper" id="progress-stepper">
+                                <div class="step active" data-step="1">
+                                    <div class="step-icon">1</div>
+                                    <div class="step-label">Validating Target</div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step" data-step="2">
+                                    <div class="step-icon">2</div>
+                                    <div class="step-label">Cloning Repo</div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step" data-step="3">
+                                    <div class="step-icon">3</div>
+                                    <div class="step-label">Scanning HEAD</div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step" data-step="4">
+                                    <div class="step-icon">4</div>
+                                    <div class="step-label">Scanning History</div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step" data-step="5">
+                                    <div class="step-icon">5</div>
+                                    <div class="step-label">Compiling Report</div>
+                                </div>
+                            </div>
+
+                            <div class="progress-metrics">
+                                <div class="metric">
+                                    <span class="metric-value" id="elapsed-time">0s</span>
+                                    <span class="metric-label">Elapsed</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-value" id="commits-scanned">0</span>
+                                    <span class="metric-label">Total Units</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-value" id="files-scanned">0</span>
+                                    <span class="metric-label">Processed</span>
+                                </div>
+                            </div>
+
+                            <div class="progress-status" id="progress-status">Initializing scanner engine...</div>
+
+                            <div class="progress-log-box" id="progress-log-box" aria-live="polite">
+                                <div class="progress-log-header">
+                                    <span class="micro-label">Live Engine Telemetry</span>
+                                    <span class="telemetry-live-pill">LIVE</span>
+                                </div>
+                                <ul class="progress-event-log" id="progress-event-log"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Screen 4: Clean State -->
+                    <div class="screen hidden" id="screen-clean">
+                        <div class="card-panel clean-card animate-enter">
+                            <div class="clean-icon">
+                                <svg class="checkmark-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline class="checkmark-path" points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <h2>No Potential Secrets Detected</h2>
+                            <p class="panel-subtitle" style="margin-top: 6px;">
+                                The scan completed without identifying any credentials or sensitive tokens matching detection rules.
+                            </p>
+
+                            <div class="clean-metrics" id="clean-metrics"></div>
+
+                            <div class="clean-advice">
+                                <h4>Recommended Security Hygiene</h4>
+                                <ul>
+                                    <li>Keep sensitive configuration files in <code>.gitignore</code> (.env, *.pem, credentials.json)</li>
+                                    <li>Use environment variables or managed secret stores instead of hardcoding credentials</li>
+                                    <li>Configure pre-commit hooks to catch accidental secret commits before pushing</li>
+                                </ul>
+                            </div>
+
+                            <div class="clean-actions">
+                                <button type="button" class="btn btn-primary" id="clean-new-scan">
+                                    Scan Another Repository
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="clean-view-reports">
+                                    View &amp; Export Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Screen 5: Error State -->
+                    <div class="screen hidden" id="screen-error">
+                        <div class="card-panel error-card animate-enter">
+                            <div class="error-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </div>
+                            <h2 id="error-title">Scan Failed</h2>
+                            <p id="error-message" class="panel-subtitle" style="margin-top: 6px;">An error occurred during execution.</p>
+                            <div class="error-details" id="error-details"></div>
+                            <div class="error-actions">
+                                <button type="button" class="btn btn-primary" id="error-retry">Try Again</button>
+                                <button type="button" class="btn btn-secondary" id="error-home">Back to Overview</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 VIEW 3: FINDINGS EXPLORER
+                 ═══════════════════════════════════════════════════════════════ -->
+            <section class="view-container" id="view-findings" data-view="findings">
+                <div class="findings-header-row">
+                    <div>
+                        <div class="findings-title-line">
+                            <h2>Findings Explorer</h2>
+                            <span class="findings-target-pill hidden" id="findings-target-pill"></span>
+                        </div>
+                        <div class="disclaimer-banner" id="disclaimer">
+                            <strong>Notice:</strong> <span id="disclaimer-text">All findings represent unverified potential exposures based on pattern heuristics and Shannon entropy analysis. A pattern match does not prove a credential is active.</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="new-scan-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        New Scan
+                    </button>
+                </div>
+
+                <!-- Coverage / Cap Warnings (populated dynamically when PARTIAL_COVERAGE or cap flags are true) -->
+                <div id="findings-coverage-warnings"></div>
+
+                <!-- Summary Strip -->
+                <div class="summary-bar" id="summary-bar"></div>
+
+                <!-- Filters Bar -->
+                <div class="filters-bar" id="filters-bar">
+                    <div class="filter-group">
+                        <label for="filter-severity">Severity</label>
+                        <select id="filter-severity">
+                            <option value="all">All Severities</option>
+                            <option value="CRITICAL">CRITICAL</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MEDIUM">MEDIUM</option>
+                            <option value="LOW">LOW</option>
+                            <option value="INFORMATIONAL">INFORMATIONAL</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-presence">Presence</label>
+                        <select id="filter-presence">
+                            <option value="all">All Locations</option>
+                            <option value="CURRENT_HEAD">Current HEAD</option>
+                            <option value="HISTORICAL_ONLY">Historical Only</option>
+                            <option value="BOTH_CURRENT_AND_HISTORICAL">HEAD &amp; Historical</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-category">Category</label>
+                        <select id="filter-category">
+                            <option value="all">All Categories</option>
+                            <option value="SECRET_KEY">Secret Key</option>
+                            <option value="IDENTIFIER">Identifier</option>
+                            <option value="SENSITIVE_FILE">Sensitive File</option>
+                            <option value="HIGH_ENTROPY">High Entropy</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-confidence">Confidence</label>
+                        <select id="filter-confidence">
+                            <option value="all">All Confidence</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MEDIUM">MEDIUM</option>
+                            <option value="LOW">LOW</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filter-assessment">Assessment</label>
+                        <select id="filter-assessment">
+                            <option value="all">All Assessments</option>
+                            <option value="COMPLETE_CREDENTIAL_PAIR">Complete Pair</option>
+                            <option value="SECRET_COMPONENT_ONLY">Secret Component</option>
+                            <option value="IDENTIFIER_ONLY">Identifier Only</option>
+                            <option value="PAIRING_UNASSESSED">Unassessed</option>
+                            <option value="NOT_APPLICABLE">Not Applicable</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group filter-group-search">
+                        <label for="filter-search">Search</label>
+                        <input type="text" id="filter-search" placeholder="Rule, file path, author, token...">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-reset-filters">Reset</button>
+                        <button type="button" class="btn btn-secondary" id="export-json">Export JSON</button>
+                        <button type="button" class="btn btn-secondary" id="export-md">Export MD</button>
+                    </div>
+                </div>
+
+                <div class="findings-count-strip hidden" id="findings-count-strip">
+                    <span id="findings-match-count">Showing 0 findings</span>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-expand-all">
+                            Expand All
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-inspect-skipped">
+                            Inspect Skipped Files
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Empty State (shown before any scan is loaded) -->
+                <div class="card-panel empty-state-box" id="findings-empty-state">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    <h3>No Scan Results Loaded</h3>
+                    <p style="margin: 6px 0 18px;">Run a live repository scan or execute the built-in synthetic demo scan to inspect detected findings.</p>
+                    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;">
+                        <button type="button" class="btn btn-primary" id="btn-findings-start-scan">Launch New Scan</button>
+                        <button type="button" class="btn btn-secondary" id="btn-findings-demo-scan">Run Demo Scan</button>
+                    </div>
+                </div>
+
+                <div class="findings-list" id="findings-list"></div>
+            </section>
+
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 VIEW 4: SCAN HISTORY
+                 ═══════════════════════════════════════════════════════════════ -->
+            <section class="view-container" id="view-history" data-view="history">
+                <div class="card-panel animate-enter">
+                    <div class="card-panel-header">
+                        <div>
+                            <h2>Scan History</h2>
+                            <p class="panel-subtitle">In-memory session audit log synchronized with the backend job store.</p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-history">
+                                Refresh List
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-history-topbar-scan">
+                                + New Scan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-table-wrapper">
+                        <table class="history-table" id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Repository Target</th>
+                                    <th>Status</th>
+                                    <th>Outcome</th>
+                                    <th>Findings</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+
+                        <!-- Mobile Stacked Cards Container -->
+                        <div class="history-mobile-list" id="history-mobile-list"></div>
+
+                        <div class="empty-state-box" id="history-empty">
+                            <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 14 14"/>
+                            </svg>
+                            <h3>No Scans Recorded Yet</h3>
+                            <p style="margin: 6px 0 16px;">Submit a live GitHub URL or run the built-in synthetic demo scan.</p>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-history-new-scan">Start Scan</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 VIEW 5: REPORTS CENTER
+                 ═══════════════════════════════════════════════════════════════ -->
+            <section class="view-container" id="view-reports" data-view="reports">
+                <div class="reports-layout">
+                    <!-- Left: Export Card -->
+                    <div class="card-panel animate-enter">
+                        <div class="card-panel-header">
+                            <div>
+                                <h2>Audit Report Export</h2>
+                                <p class="panel-subtitle">Select a completed scan to preview and download sanitized JSON or Markdown reports.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label for="report-job-selector">Select Completed Scan</label>
+                            <select id="report-job-selector">
+                                <option value="">No completed scans available</option>
+                            </select>
+                        </div>
+
+                        <div class="spec-list" style="margin-bottom: 18px;">
+                            <div class="spec-item">
+                                <span class="spec-key">Target Repository</span>
+                                <span class="spec-val spec-val-truncate" id="report-target-repo">—</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Job ID</span>
+                                <span class="spec-val spec-val-truncate" id="report-job-id">—</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Evaluation</span>
+                                <span class="spec-val" id="report-risk-badge">Awaiting Scan</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-key">Unique Findings / Occurrences</span>
+                                <span class="spec-val" id="report-unique-count">0 / 0</span>
+                            </div>
+                        </div>
+
+                        <div class="report-export-actions">
+                            <button type="button" class="btn btn-primary" id="export-json-reports">
+                                Download JSON Report
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="export-md-reports">
+                                Download Markdown Report
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="copy-md-reports">
+                                Copy Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Markdown Preview -->
+                    <div class="card-panel animate-enter">
+                        <div class="card-panel-header">
+                            <span class="micro-label">Report Structure Preview</span>
+                            <span class="micro-label" style="color: var(--brand-blue);">Sanitized Output</span>
+                        </div>
+                        <div class="report-preview-box" id="report-preview-content">No completed scan selected. Run a scan or choose one from Scan History to preview and export its report.</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Occurrence & Settings Slide-Out Drawer -->
+        <div class="drawer-overlay hidden" id="drawer-overlay"></div>
+        <aside class="drawer hidden" id="occurrence-drawer" aria-label="Details Drawer">
+            <div class="drawer-header">
+                <h3 id="drawer-title">Details</h3>
+                <button type="button" class="drawer-close" id="drawer-close" aria-label="Close drawer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="drawer-content" id="drawer-content"></div>
+        </aside>
+
+        <!-- Toast Notification Container -->
+        <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+        <!-- Footer -->
+        <footer class="aero-footer" role="contentinfo">
+            <p>SecretSentry — Automated Leaked-Secrets Scanner for GitHub Repositories</p>
+            <p class="footer-disclaimer">All findings represent unverified potential exposures based on heuristic pattern matching and Shannon entropy analysis.</p>
+        </footer>
+    </div>
+
+    <script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>

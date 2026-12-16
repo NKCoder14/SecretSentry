@@ -1,0 +1,62 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Temporary scratch directories (created during scans)
+/tmp/secretsentry-*/
+/var/tmp/secretsentry-*/
+*secretsentry*.tmp
+
+# Logs
+*.log
+
+# Type checking
+.mypy_cache/
+.ruff_cache/
+
+# Local development database (if used)
+*.db
+*.sqlite
+*.sqlite3
+# Generated benchmark fixtures and manifests
+/backend/tools/benchmark/corpus/
+/backend/tools/benchmark/corpus_250/
+/backend/tools/benchmark/manifest.json
+/backend/tools/benchmark/manifest_250.json
+/backend/tools/benchmark/secretsentry-*-results.json
+/backend/tools/benchmark/corpus_compare/
